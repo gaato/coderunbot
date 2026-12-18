@@ -9,6 +9,7 @@ import {
   TextInputStyle,
 } from "discord.js";
 import { getFixedT } from "../../shared/i18n.js";
+import { renderTexToPng, TexRenderError } from "../../shared/texRenderer.js";
 import type {
   Feature,
   FeatureDependencies,
@@ -19,7 +20,6 @@ import {
   texFailureReply,
   texSuccessReply,
 } from "./presentation.js";
-import { renderTexToPng, TexRenderError } from "./renderer.js";
 
 type TexEnvironment = "align" | "gather";
 

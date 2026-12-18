@@ -5,6 +5,7 @@
 import { Client, GatewayIntentBits, Partials, REST } from "discord.js";
 import { getBotProfile } from "./config.js";
 import { loadEnv } from "./env.js";
+import { createAdFeature } from "./features/ad/index.js";
 import { createCodeFeature } from "./features/code/index.js";
 import { createMiscFeature } from "./features/misc/index.js";
 import { createPingFeature } from "./features/ping/index.js";
@@ -27,6 +28,7 @@ import { UsageStats } from "./shared/usageStats.js";
 import type { Feature, FeatureFactory, FeatureId } from "./types.js";
 
 const featureFactories: Record<FeatureId, FeatureFactory> = {
+  ad: createAdFeature,
   tex: createTexFeature,
   code: createCodeFeature,
   privacy: createPrivacyFeature,
@@ -133,6 +135,13 @@ export async function bootstrap(): Promise<void> {
     ...profile.features.map((id) => featureFactories[id](featureDependencies)),
     featureFactories.ping(featureDependencies),
   ].filter((feature): feature is Feature => feature !== undefined);
+
+  // Synchronous cleanup covers both signal-driven shutdown and startup failure.
+  process.once("exit", () => {
+    for (const feature of features) {
+      feature.dispose?.();
+    }
+  });
 
   for (const feature of features) {
     await feature.init?.();

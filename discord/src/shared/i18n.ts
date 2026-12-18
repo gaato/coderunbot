@@ -61,6 +61,23 @@ const resources = {
           responsePreview: "Response Preview",
         },
       },
+      ad: {
+        syntax:
+          "Enter a number or expression such as 210, 3/2, 1+i, or 2^sqrt(2).",
+        limit:
+          "The expression or result is too large. Try a shorter expression or smaller exponents.",
+        divisionByZero: "Division by zero is undefined.",
+        undefined: "This expression is undefined.",
+        undetermined:
+          "The arithmetic derivative of this value is not uniquely determined by the product, norm, and power rules.",
+        unsupported:
+          "I can't compute the arithmetic derivative of this expression.",
+        busy: "The calculation queue is full. Try again in a moment.",
+        timeout:
+          "The calculation exceeded 5 seconds. Try a simpler expression.",
+        unavailable:
+          "Arithmetic derivatives are temporarily unavailable. Try again later.",
+      },
       wolfram: {
         errorHeading: "Wolfram|Alpha Error",
         notUnderstood: "Wolfram|Alpha could not understand that input.",
@@ -131,6 +148,20 @@ const resources = {
             "Wandbox から JSON ではない応答が返されました。サービスの状態を確認して、しばらくしてからもう一度お試しください。",
           responsePreview: "応答のプレビュー",
         },
+      },
+      ad: {
+        syntax: "210、3/2、1+i、2^sqrt(2) のように、数や式を入力してください。",
+        limit:
+          "式または結果が大きすぎます。式を短くするか、指数を小さくしてください。",
+        divisionByZero: "0 で割ることはできません。",
+        undefined: "この式の値は定義されていません。",
+        undetermined:
+          "積の微分則・ノルム則・べき乗則を使っても、この値の素微分は一意に決まりません。",
+        unsupported: "この式の素微分は現在の実装では計算できません。",
+        busy: "計算の待ち行列がいっぱいです。少し待ってからもう一度お試しください。",
+        timeout: "計算が 5 秒を超えました。もっと簡単な式をお試しください。",
+        unavailable:
+          "現在、素微分を利用できません。しばらくしてからもう一度お試しください。",
       },
       wolfram: {
         errorHeading: "Wolfram|Alpha エラー",

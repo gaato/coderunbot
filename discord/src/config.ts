@@ -22,7 +22,7 @@ export const BOT_PROFILES = {
     name: "gaato-bot",
     prefix: ")",
     defaultLocale: "ja",
-    features: ["tex", "code", "privacy", "wolfram", "misc", "translate"],
+    features: ["tex", "code", "privacy", "wolfram", "misc", "translate", "ad"],
   },
 } as const satisfies Record<BotName, BotProfile>;
 

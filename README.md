@@ -53,14 +53,42 @@ when using the default local state backend.
 
 ## How to run (gaato bot)
 
-Basically the same as CodeRunBot, but set the environment file to include `GAATO_BOT_TOKEN` and `WOLFRAM_APPID`, then run:
+Follow the CodeRunBot build steps and set `GAATO_BOT_TOKEN` in the environment
+file. Set `WOLFRAM_APPID` to enable Wolfram|Alpha. For a local run, set up the
+arithmetic derivative worker using Python 3.10+ with `venv` on Linux.
 
 ```bash
 cd discord
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes --only-binary=:all: -r ad/requirements.txt
 GAATO_BOT=1 pnpm start
 ```
 
-With Podman, add `-e GAATO_BOT=1` to the `podman run` command instead.
+The container image already includes Python and SymPy. With Podman, add
+`-e GAATO_BOT=1` to the `podman run` command. Only the gaato bot profile
+starts the worker, which communicates over stdin and stdout.
+
+### Arithmetic derivative (素微分)
+
+Use `)ad 210` or `/ad` with the expression `210` to get the prime factorization
+and the derivative `247`. The line below the image can be copied into another
+command. Examples include `3.141`, `3/2`, `1+i`, `2√3`, `(-8)^(1/3)` and
+`(2+sqrt(2))^sqrt(2)`. Use `^` or `**` for powers. Products accept `*`, `×`,
+`⋅`, `·` or juxtaposition as in `2(3+4)`. Decimals are exact. Odd roots of
+negative real numbers use the real branch for reduced rational exponents.
+
+The derivative satisfies `D(0) = 0`, `D(p) = 1` for primes, and the product
+rule. Write `L(x) = D(x)/x` for nonzero `x`. For an algebraic number of degree
+`d` with field norm `N(x)`, the bot uses `L(x) = L(N(x))/d`. It also supports
+products and quotients of powers through `L(a^r) = r L(a)` for positive
+algebraic bases and real algebraic exponents. These rules leave `D(e)`
+undetermined.
+
+Inputs and copyable results are limited to 512 characters and 128 syntax
+nodes. One calculation runs at a time with a five-second timeout and room
+for eight waiting requests. To bound memory use, the worker caps the
+absolute numerator and denominator of reduced rational exponents at 4096
+and intermediate rational components at 4096 bits.
 
 ## For developer
 
@@ -69,6 +97,16 @@ Please use [pnpm](https://pnpm.io/) to manage dependencies.
 Do not rewrite `pnpm-lock.yaml` by hand.
 TypeScript is pinned to the 6.x line because dependency-cruiser 18 does not
 support TypeScript 7 yet.
+
+The test suite exercises the real worker. After installing both sets of
+dependencies, run the following from `discord/`.
+
+```bash
+.venv/bin/python -m unittest discover -s ad
+pnpm typecheck
+pnpm lint
+pnpm test
+```
 
 ## Environment
 

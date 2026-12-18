@@ -1,10 +1,7 @@
 /**
  * In-process LaTeX → SVG → PNG renderer built on MathJax v4.
  *
- * This is the discord.js-free adapter of the tex feature: it knows nothing
- * about Discord and exposes plain functions returning SVG text / PNG buffers,
- * so it can be unit-tested directly. It replaces the standalone tex web
- * service the Python bot used to call over HTTP.
+ * The TeX and arithmetic derivative commands share this Discord-free adapter.
  */
 import { MathJaxNewcmFont } from "@mathjax/mathjax-newcm-font/js/svg.js";
 import { liteAdaptor } from "@mathjax/src/js/adaptors/liteAdaptor.js";

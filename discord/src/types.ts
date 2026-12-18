@@ -19,6 +19,7 @@ import type { OptOutUsers } from "./shared/state.js";
 import type { UsageStats } from "./shared/usageStats.js";
 
 export type FeatureId =
+  | "ad"
   | "tex"
   | "code"
   | "privacy"
@@ -65,7 +66,8 @@ export interface Feature {
   readonly modalHandlers?: Readonly<Record<string, ModalHandler>>;
   readonly componentHandlers?: Readonly<Record<string, ComponentHandler>>;
   onMessage?(message: Message, context: RequestContext): HandlerResult;
-  init?(): Promise<void>;
+  init?(): void | Promise<void>;
+  dispose?(): void;
 }
 
 export interface FeatureDependencies {

@@ -1,6 +1,8 @@
-FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 
 WORKDIR /app
+
+FROM base AS build
 
 # Node.js 25+ no longer bundles Corepack; install it so pnpm still follows
 # the packageManager field in package.json.
@@ -15,9 +17,15 @@ COPY src ./src
 RUN pnpm build \
     && pnpm prune --prod
 
-FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
+FROM base AS math
 
-WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates python3-venv \
+    && python3 -m venv /app/.venv
+COPY ad/requirements.txt ./ad/
+RUN .venv/bin/python -m pip install --no-cache-dir --require-hashes --only-binary=:all: -r ad/requirements.txt
+
+FROM base AS runtime
 
 ENV NODE_ENV=production
 # The cluster runs this image with a read-only root filesystem and a writable
@@ -27,13 +35,16 @@ ENV NODE_ENV=production
 ENV XDG_CACHE_HOME=/tmp/.cache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra \
+    && apt-get install -y --no-install-recommends \
+        fontconfig-config fonts-noto-cjk fonts-noto-cjk-extra python3 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin --no-create-home app \
     && mkdir -p /app/data \
     && chown app:app /app/data
 
+COPY --from=math /app/.venv ./.venv
+COPY ad/worker.py ./ad/
 COPY --from=build --chown=app:app /app/node_modules ./node_modules
 COPY --from=build --chown=app:app /app/dist ./dist
 COPY --chown=app:app package.json ./package.json

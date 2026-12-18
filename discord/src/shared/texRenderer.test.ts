@@ -3,7 +3,11 @@
  */
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { renderTexToPng, renderTexToSvg, TexRenderError } from "./renderer.js";
+import {
+  renderTexToPng,
+  renderTexToSvg,
+  TexRenderError,
+} from "./texRenderer.js";
 
 describe("TeX renderer", () => {
   it("renders TeX to a PNG buffer", async () => {
